@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
-  AlignLeft, BookmarkCheck, BriefcaseBusiness, Check, LogOut, Pencil, Search, Send, Settings2,
-  Target, Trash2, UserRound, X,
+  BookmarkCheck, BriefcaseBusiness, Check, Home, LogOut, Pencil, Search, Send, Settings2, Target,
+  Trash2, UserRound, X,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -171,33 +172,12 @@ export function Dashboard({
   const router = useRouter()
   const [opportunities, setOpportunities] = useState(initialOpportunities)
   const [active, setActive] = useState<(typeof navItems)[number]['key']>('discovery')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
-  const mobileMenuRef = useRef<HTMLElement>(null)
   const [editing, setEditing] = useState<Opportunity>()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState('')
   const [dataError, setDataError] = useState(loadError)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    function closeOnOutsidePress(event: PointerEvent) {
-      if (!(event.target instanceof Node)) return
-      if (menuButtonRef.current?.contains(event.target) || mobileMenuRef.current?.contains(event.target)) return
-      setMenuOpen(false)
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    document.addEventListener('pointerdown', closeOnOutsidePress)
-    return () => {
-      window.removeEventListener('keydown', closeOnEscape)
-      document.removeEventListener('pointerdown', closeOnOutsidePress)
-    }
-  }, [menuOpen])
 
   const filtered = useMemo(() => opportunities.filter((opportunity) => {
     const searchable = [
@@ -332,33 +312,14 @@ export function Dashboard({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="relative z-20">
-          <header className="flex min-h-[88px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 sm:px-8">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">Personal job-search workspace</p>
-              <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden max-w-48 truncate text-xs text-slate-500 sm:block">{userEmail}</span>
-              <Button ref={menuButtonRef} type="button" variant="outline" size="icon" className="lg:hidden border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100 hover:text-violet-900" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-                {menuOpen ? <X aria-hidden="true" className="size-5" /> : <AlignLeft aria-hidden="true" className="size-5" strokeWidth={2.5} />}
-              </Button>
-            </div>
-          </header>
-          <nav ref={mobileMenuRef} id="mobile-navigation" aria-label="Main navigation" className={`${menuOpen ? 'block' : 'hidden'} absolute inset-x-4 top-full z-30 mt-2 rounded-2xl border border-violet-950/20 bg-[#573da5] px-4 py-3 shadow-xl lg:hidden`}>
-            <div className="flex flex-col gap-1">
-              {navItems.map(({ label, key, icon: Icon }) => (
-                <button key={key} type="button" aria-current={active === key ? 'page' : undefined} onClick={() => { setActive(key); setMenuOpen(false) }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === key ? 'bg-white text-[#573da5] shadow-sm' : 'text-violet-50 hover:bg-white/10 hover:text-white'}`}>
-                  <Icon aria-hidden="true" className="size-[18px]" />{label}
-                </button>
-              ))}
-              <button type="button" onClick={signOut} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-violet-50 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                <LogOut aria-hidden="true" className="size-[18px]" />Sign out
-              </button>
-            </div>
-          </nav>
-        </div>
-        <main className="flex-1 px-5 py-7 sm:px-8 lg:px-10">
+        <header className="flex min-h-[88px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 sm:px-8">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500">Personal job-search workspace</p>
+            <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
+          </div>
+          <span className="hidden max-w-48 shrink-0 truncate text-xs text-slate-500 sm:block">{userEmail}</span>
+        </header>
+        <main className="flex-1 px-5 pt-7 pb-32 sm:px-8 lg:px-10 lg:pb-7">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-6">
             {dataError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Could not load your data: {dataError}</div>}
             {active === 'discovery' ? (
@@ -469,6 +430,20 @@ export function Dashboard({
           </div>
         </main>
       </div>
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-50 px-3 pt-2 lg:hidden" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.75rem)' }}>
+        <div className="mx-auto flex max-w-xl items-stretch gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-lg shadow-slate-900/10 backdrop-blur-md">
+          <Link href="/" aria-label="Home" className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed]">
+            <Home aria-hidden="true" className="size-4" />
+            <span>Home</span>
+          </Link>
+          {navItems.map(({ label, key, icon: Icon }) => (
+            <button key={key} type="button" aria-current={active === key ? 'page' : undefined} onClick={() => setActive(key)} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed] ${active === key ? 'bg-violet-50 text-violet-800' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}>
+              <Icon aria-hidden="true" className="size-4" />
+              <span className="whitespace-nowrap">{label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
       {notice && <div role="status" className="fixed bottom-5 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl"><Check aria-hidden="true" className="size-4 shrink-0 text-emerald-300" /><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss notification"><X aria-hidden="true" className="size-4 shrink-0 text-slate-400" /></button></div>}
     </div>
   )
