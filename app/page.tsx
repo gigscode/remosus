@@ -2,12 +2,13 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   ArrowRight,
   BookmarkCheck,
   BriefcaseBusiness,
   Check,
+  Clock3,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -15,15 +16,16 @@ import {
   FolderKanban,
   Globe,
   Heart,
-  MapPin,
+  LoaderCircle,
   Play,
   Search,
   Send,
   ShieldCheck,
   Target,
-  X,
 } from 'lucide-react'
 import { JobCard, JobDetailModal, type JobCardData } from '@/components/job-card'
+import { targetJobCategories, type TargetJobCategory } from '@/lib/jobs/profile'
+import { plainText } from '@/lib/jobs/text'
 
 /* ─────────────────────────────────────────
    Sticky-nav: Floating rounded island
@@ -70,7 +72,7 @@ function NavBar() {
             href="#latest-jobs"
             className="hidden text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 md:inline focus-visible:outline-2 focus-visible:outline-[#7c3aed] rounded"
           >
-            Sample roles
+            Latest jobs
           </a>
           <a
             href="#transparency"
@@ -129,163 +131,127 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
   )
 }
 
-/* ─────────────────────────────────────────
-   Curated Job Listings Data
-───────────────────────────────────────── */
-const allCuratedJobs: JobCardData[] = [
-  {
-    id: 'job-1',
-    title: 'Ui/Ux Designer Web',
-    company: 'Northwind',
-    category: 'Design',
-    logoBg: 'bg-[#4353ff]',
-    logoText: 'W',
-    type: 'Full Time',
-    location: 'Chicago',
-    salary: '$450 - $500 / month',
-    deadlineOrDate: '56 days left to apply',
-    skills: ['Figma', 'Webflow CMS', 'UI Systems', 'Interaction Design', 'Responsive Prototyping'],
-    description: 'Northwind is seeking a UI/UX Designer to craft responsive web components and interactive modules for global customers.',
-    responsibilities: [
-      'Design clean, accessible web components and interface layouts in Figma and Webflow.',
-      'Work alongside marketing and engineering teams on high-impact web initiatives.',
-      'Conduct usability reviews and maintain design system tokens for consistency.',
-    ],
-  },
-  {
-    id: 'job-2',
-    title: 'Ui/Ux Designer Web',
-    company: 'Coralbyte',
-    category: 'Design',
-    logoBg: 'bg-gradient-to-tr from-amber-500 to-orange-500',
-    logoText: 'C',
-    type: 'Full Time',
-    location: 'Chicago',
-    salary: '$450 - $500 / month',
-    deadlineOrDate: '56 days left to apply',
-    skills: ['Visual Design', 'Web Apps', 'Design Systems', 'Micro-interactions', 'User Testing'],
-    description: 'Coralbyte is expanding its core creative tooling and seeking a talented web designer to shape responsive user workflows.',
-    responsibilities: [
-      'Create polished user journey prototypes and interactive micro-animations.',
-      'Collaborate with remote product engineers across international time zones.',
-      'Refine existing UI patterns to streamline creator workflows.',
-    ],
-  },
-  {
-    id: 'job-3',
-    title: 'Ui/Ux Designer Web',
-    company: 'Apexline',
-    category: 'Design',
-    logoBg: 'bg-slate-900',
-    logoText: '▲',
-    type: 'Full Time',
-    location: 'Chicago',
-    salary: '$450 - $500 / month',
-    deadlineOrDate: '56 days left to apply',
-    skills: ['Enterprise UX', 'Design Thinking', 'Accessibility (WCAG)', 'Information Architecture'],
-    description: 'Join Apexline’s remote digital product team to simplify complex enterprise risk analysis workflows into intuitive user interfaces.',
-    responsibilities: [
-      'Translate data-heavy risk reports into responsive, readable dashboards.',
-      'Establish enterprise WCAG AA accessibility standards across customer portals.',
-      'Partner with cross-functional stakeholders on UX research and feedback loops.',
-    ],
-  },
-  {
-    id: 'job-4',
-    title: 'Ui/Ux Designer Web',
-    company: 'Stackly',
-    category: 'Design',
-    logoBg: 'bg-[#4a154b]',
-    logoText: 'S',
-    type: 'Full Time',
-    location: 'Chicago',
-    salary: '$450 - $500 / month',
-    deadlineOrDate: '56 days left to apply',
-    skills: ['Figma', 'Design Systems', 'Product Design', 'Collaboration Tools', 'Typography'],
-    description: 'Stackly is hiring a UI/UX Web Designer to focus on productivity surfaces and customer onboarding journeys.',
-    responsibilities: [
-      'Prototype new interaction patterns for asynchronous communication tools.',
-      'Enhance design system documentation and reusable component libraries.',
-      'Partner with UX researchers to validate interface usability.',
-    ],
-  },
-  {
-    id: 'job-5',
-    title: 'Senior Frontend Engineer',
-    company: 'Loopware',
-    category: 'Engineering',
-    logoBg: 'bg-indigo-600',
-    logoText: 'L',
-    type: 'Full Time',
-    location: 'Remote · Worldwide',
-    salary: '$5,500 - $7,000 / month',
-    deadlineOrDate: '42 days left to apply',
-    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Web Performance', 'State Management'],
-    description: 'Loopware is looking for a thoughtful frontend engineer who obsesses over keyboard navigation and sub-100ms interactions.',
-    responsibilities: [
-      'Build snappy, offline-first client interfaces using React and TypeScript.',
-      'Optimize rendering pipelines and keyboard shortcuts for lightning-fast issue tracking.',
-      'Ship clean, maintainable code with thorough unit and integration testing.',
-    ],
-  },
-  {
-    id: 'job-6',
-    title: 'Full-Stack Web Developer',
-    company: 'Sundial',
-    category: 'Engineering',
-    logoBg: 'bg-gradient-to-tr from-emerald-600 to-teal-500',
-    logoText: 'S',
-    type: 'Full Time',
-    location: 'Nigeria · Remote',
-    salary: '$4,800 - $6,500 / month',
-    deadlineOrDate: '30 days left to apply',
-    skills: ['Next.js', 'PostgreSQL', 'TypeScript', 'Auth Systems', 'REST & GraphQL'],
-    description: 'Sundial helps developers build faster. We are seeking a full-stack engineer in Africa to develop dashboard features.',
-    responsibilities: [
-      'Develop cloud database dashboard management views and analytics charts.',
-      'Maintain reliable API endpoints and database migration scripts.',
-      'Engage with open-source community contributors and address technical issues.',
-    ],
-  },
-  {
-    id: 'job-7',
-    title: 'Product Marketing Lead',
-    company: 'Bluepeak',
-    category: 'Marketing',
-    logoBg: 'bg-sky-500',
-    logoText: 'B',
-    type: 'Full Time',
-    location: 'Remote · Worldwide',
-    salary: '$4,000 - $5,500 / month',
-    deadlineOrDate: '24 days left to apply',
-    skills: ['Product Messaging', 'Launch Strategy', 'SaaS Growth', 'Content Strategy'],
-    description: 'Bluepeak is an all-remote company looking for a product marketer to drive feature adoption and product launches.',
-    responsibilities: [
-      'Formulate go-to-market strategies for quarterly product releases.',
-      'Craft compelling customer case studies, release notes, and email briefings.',
-      'Analyze customer onboarding funnels to optimize activation rates.',
-    ],
-  },
-  {
-    id: 'job-8',
-    title: 'WordPress & React Specialist',
-    company: 'Wavelength',
-    category: 'Websites',
-    logoBg: 'bg-blue-600',
-    logoText: 'W',
-    type: 'Contract',
-    location: 'Remote · Worldwide',
-    salary: '$3,800 - $5,200 / month',
-    deadlineOrDate: '18 days left to apply',
-    skills: ['Gutenberg', 'React', 'PHP', 'Headless WordPress', 'Performance Tuning'],
-    description: 'Wavelength is seeking a WordPress & React developer to build modern custom block themes and high-traffic publisher solutions.',
-    responsibilities: [
-      'Develop custom Gutenberg blocks with React and Tailwind CSS.',
-      'Audit and optimize Core Web Vitals for global enterprise sites.',
-      'Contribute to open-source WordPress core projects and theme repositories.',
-    ],
-  },
+type FeaturedJob = {
+  id: string
+  url: string
+  title: string
+  company: string
+  location: string
+  types: string[]
+  excerpt: string
+  salary: string | null
+  publishedAt: string | null
+  sourceName: 'Jobicy' | 'Remote OK'
+  targetCategories: TargetJobCategory[]
+}
+
+type FeaturedJobsResponse = {
+  jobs: FeaturedJob[]
+  updatedAt: string
+  sourceErrors: string[]
+  notice: string
+}
+
+const categoryLabels: Record<TargetJobCategory, string> = {
+  development: 'Web development',
+  automation: 'Automation',
+  email: 'Email',
+  website: 'Websites',
+  design: 'Design',
+  content: 'Content',
+  community: 'Community',
+  marketing: 'Marketing',
+}
+
+const companyColorPalettes = [
+  'bg-[#4353ff]',
+  'bg-gradient-to-tr from-amber-500 to-orange-500',
+  'bg-slate-900',
+  'bg-[#4a154b]',
+  'bg-emerald-600',
+  'bg-indigo-600',
+  'bg-rose-500',
+  'bg-teal-600',
 ]
+
+function isTargetJobCategory(value: unknown): value is TargetJobCategory {
+  return targetJobCategories.some((category) => category.id === value)
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isFeaturedJob(value: unknown): value is FeaturedJob {
+  if (!value || typeof value !== 'object') return false
+  const job = value as Record<string, unknown>
+  return typeof job.id === 'string'
+    && typeof job.url === 'string'
+    && typeof job.title === 'string'
+    && typeof job.company === 'string'
+    && typeof job.location === 'string'
+    && isStringArray(job.types)
+    && typeof job.excerpt === 'string'
+    && (typeof job.salary === 'string' || job.salary === null)
+    && (typeof job.publishedAt === 'string' || job.publishedAt === null)
+    && (job.sourceName === 'Jobicy' || job.sourceName === 'Remote OK')
+    && Array.isArray(job.targetCategories)
+    && job.targetCategories.every(isTargetJobCategory)
+}
+
+function isFeaturedJobsResponse(value: unknown): value is FeaturedJobsResponse {
+  if (!value || typeof value !== 'object') return false
+  const response = value as Record<string, unknown>
+  return Array.isArray(response.jobs)
+    && response.jobs.every(isFeaturedJob)
+    && typeof response.updatedAt === 'string'
+    && isStringArray(response.sourceErrors)
+    && typeof response.notice === 'string'
+}
+
+function getCompanyColor(name: string) {
+  let hash = 0
+  for (let index = 0; index < name.length; index += 1) {
+    hash = (hash << 5) - hash + name.charCodeAt(index)
+    hash |= 0
+  }
+  return companyColorPalettes[Math.abs(hash) % companyColorPalettes.length]
+}
+
+function toJobCardData(job: FeaturedJob): JobCardData {
+  const primaryCategory = job.targetCategories[0]
+  return {
+    id: job.id,
+    title: job.title,
+    company: job.company,
+    category: primaryCategory ? categoryLabels[primaryCategory] : 'Remote role',
+    categories: job.targetCategories,
+    logoBg: getCompanyColor(job.company),
+    logoText: job.company.charAt(0).toUpperCase(),
+    type: job.types[0] ?? null,
+    location: job.location,
+    salary: job.salary,
+    postedAt: job.publishedAt,
+    sourceName: job.sourceName,
+    sourceUrl: job.url,
+    description: plainText(job.excerpt),
+  }
+}
+
+function formatPostedAt(value: string | null) {
+  if (!value) return 'Posting date unavailable'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Posting date unavailable'
+    : `Posted ${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)}`
+}
+
+function formatFeedUpdatedAt(value: string) {
+  const date = new Date(value)
+  return value && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    : 'time unavailable'
+}
 
 /* ─────────────────────────────────────────
    Main Landing Page Component
@@ -294,16 +260,51 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [activePage, setActivePage] = useState<number>(0)
   const [selectedJob, setSelectedJob] = useState<JobCardData | null>(null)
-  const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set())
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [featuredJobs, setFeaturedJobs] = useState<JobCardData[]>([])
+  const [feedUpdatedAt, setFeedUpdatedAt] = useState('')
+  const [sourceErrors, setSourceErrors] = useState<string[]>([])
+  const [feedError, setFeedError] = useState('')
+  const [loadingFeaturedJobs, setLoadingFeaturedJobs] = useState(true)
 
-  // Filter jobs by category
-  const filteredJobs = allCuratedJobs.filter((job) => {
-    if (activeCategory === 'all') return true
-    return job.category.toLowerCase() === activeCategory.toLowerCase()
-  })
+  const loadFeaturedJobs = useCallback(async () => {
+    setFeedError('')
+    try {
+      const response = await fetch('/api/jobs?featured=1', { cache: 'no-store' })
+      const payload: unknown = await response.json()
+      if (!response.ok) {
+        const message = payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
+          ? payload.error
+          : 'Could not load the latest listings.'
+        throw new Error(message)
+      }
+      if (!isFeaturedJobsResponse(payload)) {
+        throw new Error('The job feed returned an unexpected response.')
+      }
+      setFeaturedJobs(payload.jobs.map(toJobCardData))
+      setActivePage(0)
+      setFeedUpdatedAt(payload.updatedAt)
+      setSourceErrors(payload.sourceErrors)
+    } catch (caughtError) {
+      setFeedError(caughtError instanceof Error ? caughtError.message : 'Could not load the latest listings.')
+    } finally {
+      setLoadingFeaturedJobs(false)
+    }
+  }, [])
 
-  // 4 cards per page (2x2 grid matching reference)
+  useEffect(() => {
+    void loadFeaturedJobs()
+    const intervalId = window.setInterval(() => void loadFeaturedJobs(), 60 * 60 * 1000)
+    window.addEventListener('focus', loadFeaturedJobs)
+    return () => {
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', loadFeaturedJobs)
+    }
+  }, [loadFeaturedJobs])
+
+  const filteredJobs = featuredJobs.filter((job) => (
+    activeCategory === 'all' || job.categories?.includes(activeCategory)
+  ))
+
   const pageSize = 4
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize))
   const displayedJobs = filteredJobs.slice(
@@ -314,21 +315,6 @@ export default function HomePage() {
   const handleCategoryChange = (category: string) => {
     setActiveCategory(category)
     setActivePage(0)
-  }
-
-  const handleSaveToggle = (id: string, saved: boolean) => {
-    setSavedJobIds((prev) => {
-      const next = new Set(prev)
-      if (saved) next.add(id)
-      else next.delete(id)
-      return next
-    })
-
-    const targetJob = allCuratedJobs.find((j) => j.id === id)
-    if (saved && targetJob) {
-      setToastMessage(`Saved "${targetJob.title}" at ${targetJob.company} to your leads`)
-      setTimeout(() => setToastMessage(null), 4000)
-    }
   }
 
   return (
@@ -395,7 +381,7 @@ export default function HomePage() {
               className="inline-flex min-h-[3.15rem] items-center justify-center gap-2.5 rounded-full border border-slate-200/90 bg-white/95 px-7 text-sm font-bold text-slate-700 shadow-2xs backdrop-blur-xs transition-all hover:border-slate-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-[#7c3aed]"
             >
               <Play aria-hidden="true" className="size-3.5 fill-[#7c3aed] text-[#7c3aed]" />
-              Browse sample roles
+              Browse latest roles
             </a>
           </div>
 
@@ -442,8 +428,7 @@ export default function HomePage() {
                   ].map((item) => (
                     <div
                       key={item.company}
-                      onClick={() => setSelectedJob(allCuratedJobs[0])}
-                      className="group flex cursor-pointer items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 transition-all hover:bg-violet-50/50 hover:border-violet-200"
+                      className="group flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 p-2.5"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold text-white ${item.color}`}>
@@ -573,15 +558,14 @@ export default function HomePage() {
                   </div>
 
                   <div
-                    onClick={() => setSelectedJob(allCuratedJobs[0])}
-                    className="mt-3 cursor-pointer rounded-xl border border-slate-200/80 bg-white p-2.5 transition-all hover:border-[#7c3aed]"
+                    className="mt-3 rounded-xl border border-slate-200/80 bg-white p-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[0.6rem] font-bold text-[#7c3aed]">Northwind</span>
                       <span className="text-[0.65rem] font-bold text-emerald-600">$500/mo</span>
                     </div>
                     <p className="mt-1 truncate text-xs font-bold text-slate-900">Ui/Ux Designer Web</p>
-                    <p className="text-[0.65rem] text-slate-500">Tap to open full role preview →</p>
+                    <p className="text-[0.65rem] text-slate-500">Illustrative role preview</p>
                   </div>
                 </div>
               </div>
@@ -651,14 +635,14 @@ export default function HomePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
-                  Explore sample roles
+                  Latest roles from selected feeds
                 </h2>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
-                  <span className="size-2 rounded-full bg-emerald-500" /> Sample roles
+                  <span className="size-2 rounded-full bg-emerald-500" /> Feed listings
                 </span>
               </div>
               <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-                These examples show how role previews work. They are not current vacancies. In your account, you can search selected feeds and check each employer&apos;s location and work-authorization rules before applying.
+                Recent roles from Jobicy and Remote OK. The page checks these feeds hourly. Listings can close, and location text does not confirm work eligibility.
               </p>
             </div>
             <Link
@@ -669,13 +653,28 @@ export default function HomePage() {
             </Link>
           </div>
 
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <p className="flex items-center gap-1.5">
+              <Clock3 aria-hidden="true" className="size-3.5" />
+              {loadingFeaturedJobs ? 'Checking selected feeds…' : `Latest source update ${formatFeedUpdatedAt(feedUpdatedAt)}`}
+            </p>
+            <p>Newest published listings appear first. Results refresh hourly while this page is open.</p>
+          </div>
+
+          {(feedError || sourceErrors.length > 0) && (
+            <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              {feedError && <p>{feedError}{featuredJobs.length > 0 ? ' Previously loaded listings are still shown.' : ''}</p>}
+              {sourceErrors.map((message) => <p key={message}>{message}</p>)}
+            </div>
+          )}
+
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {[
               { id: 'all', label: 'All roles' },
-              { id: 'Design', label: 'Design' },
-              { id: 'Engineering', label: 'Engineering' },
-              { id: 'Marketing', label: 'Marketing' },
-              { id: 'Websites', label: 'Websites' },
+              { id: 'design', label: 'Design' },
+              { id: 'development', label: 'Engineering' },
+              { id: 'marketing', label: 'Marketing' },
+              { id: 'website', label: 'Websites' },
             ].map(({ id, label }) => {
               const active = activeCategory === id
               return (
@@ -695,17 +694,35 @@ export default function HomePage() {
             })}
           </div>
 
-          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:gap-6">
-            {displayedJobs.map((job) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                initiallySaved={savedJobIds.has(job.id)}
-                onSaveToggle={handleSaveToggle}
-                onClick={(selected) => setSelectedJob(selected)}
-              />
-            ))}
-          </div>
+          {loadingFeaturedJobs && featuredJobs.length === 0 ? (
+            <div role="status" className="mt-7 flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-12 text-sm text-slate-600">
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-violet-700" />
+              Loading the latest roles from selected feeds…
+            </div>
+          ) : displayedJobs.length > 0 ? (
+            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:gap-6">
+              {displayedJobs.map((job) => (
+                <JobCard key={job.id} job={job} onClick={setSelectedJob} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-7 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
+              <h3 className="text-sm font-semibold text-slate-900">
+                {featuredJobs.length > 0 ? 'No recent listings match this category' : 'No recent listings are available'}
+              </h3>
+              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-600">
+                Try another category or refresh later. These feeds may not cover every role or current vacancy.
+              </p>
+            </div>
+          )}
+
+          <p className="mt-6 text-xs leading-5 text-slate-500">
+            Listings and application links come from{' '}
+            <a href="https://jobicy.com" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Jobicy</a>
+            {' '}and{' '}
+            <a href="https://remoteok.com" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Remote OK</a>.
+            {' '}Confirm each role is still open and check country eligibility on the original posting.
+          </p>
 
           {totalPages > 1 && (
             <div className="mt-9 flex items-center justify-center gap-2.5">
@@ -966,7 +983,7 @@ export default function HomePage() {
               <div className="flex flex-col gap-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Product</p>
                 <a href="#how-it-works" className="font-semibold text-slate-600 transition-colors hover:text-[#7c3aed]">How it works</a>
-                <a href="#latest-jobs" className="font-semibold text-slate-600 transition-colors hover:text-[#7c3aed]">Sample roles</a>
+                <a href="#latest-jobs" className="font-semibold text-slate-600 transition-colors hover:text-[#7c3aed]">Latest jobs</a>
                 <a href="#transparency" className="font-semibold text-slate-600 transition-colors hover:text-[#7c3aed]">Transparency</a>
               </div>
               <div className="flex flex-col gap-3">
@@ -991,41 +1008,7 @@ export default function HomePage() {
         job={selectedJob}
         isOpen={selectedJob !== null}
         onClose={() => setSelectedJob(null)}
-        isSaved={selectedJob ? savedJobIds.has(selectedJob.id) : false}
-        onToggleSave={handleSaveToggle}
       />
-
-      {/* ══════════════════════════════════════
-          LIVE TOAST NOTIFICATION
-      ══════════════════════════════════════ */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-4 sm:bottom-6 left-1/2 z-60 -translate-x-1/2 flex w-[calc(100%-2rem)] sm:w-auto max-w-md items-center justify-between gap-2.5 rounded-2xl sm:rounded-full border border-slate-200/90 bg-white/95 px-4 py-3 sm:px-5 text-xs font-medium text-slate-800 shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-3"
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-            <span className="truncate text-slate-700 font-semibold">{toastMessage}</span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Link
-              href="/login?mode=sign-up"
-              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#7c3aed] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#6d28d9] focus-visible:outline-2 focus-visible:outline-[#7c3aed]"
-            >
-              Sign up to sync
-            </Link>
-            <button
-              type="button"
-              onClick={() => setToastMessage(null)}
-              aria-label="Dismiss notification"
-              className="grid size-6 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-[#7c3aed]"
-            >
-              <X className="size-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

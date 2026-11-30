@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import type { OpportunityFormValues } from '@/components/dashboard'
 import { jobCategories, targetJobCategories, type JobCategory, type TargetJobCategory } from '@/lib/jobs/profile'
+import { plainText } from '@/lib/jobs/text'
 
 type RemoteJob = {
   id: string
@@ -20,7 +21,7 @@ type RemoteJob = {
   excerpt: string
   salary: string | null
   publishedAt: string | null
-  sourceName: 'Jobicy' | 'Remote OK' | 'Freehire'
+  sourceName: 'Jobicy' | 'Remote OK'
   targetCategories: TargetJobCategory[]
 }
 
@@ -102,22 +103,6 @@ function formatPostedDate(value: string | null) {
 
 function displayCopy(value: string) {
   return value.replace(/\u2014/g, ' - ')
-}
-
-function plainText(value: string) {
-  return displayCopy(
-    value
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/&nbsp;|&#160;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&quot;/gi, '"')
-      .replace(/&#39;|&apos;/gi, "'")
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 10000),
-  )
 }
 
 export function JobDiscovery({
@@ -344,11 +329,6 @@ export function JobDiscovery({
                       </span>
                     )}
 
-                    {job.sourceName === 'Freehire' && (
-                      <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                        Freehire
-                      </span>
-                    )}
                   </div>
 
                   {job.excerpt && <p className="mt-3.5 line-clamp-3 text-xs leading-5 text-slate-600">{plainText(job.excerpt)}</p>}
@@ -362,7 +342,7 @@ export function JobDiscovery({
 
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5">
                     <a href={job.url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#573da5] px-3 text-xs font-semibold text-white shadow-xs hover:bg-[#463087]">
-                      {job.sourceName === 'Freehire' ? 'View original' : `View on ${job.sourceName}`} <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                      View on {job.sourceName} <ArrowUpRight aria-hidden="true" className="size-3.5" />
                     </a>
                     <Button
                       type="button"
@@ -401,7 +381,7 @@ export function JobDiscovery({
       )}
 
       <p className="text-xs leading-5 text-slate-500">
-        Listings and application links: <a href="https://jobicy.com" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Jobicy</a>, <a href="https://remoteok.com" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Remote OK</a>, and <a href="https://freehire.me" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Freehire</a>. Feed responses are cached for up to 6 hours. Check the source listing for current status and application details.
+        Listings and application links: <a href="https://jobicy.com" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Jobicy</a> and <a href="https://remoteok.com" target="_blank" rel="noreferrer" className="font-medium text-violet-800 underline underline-offset-2">Remote OK</a>. Feed responses are cached for up to 6 hours. Check the source listing for current status and application details.
       </p>
     </div>
   )

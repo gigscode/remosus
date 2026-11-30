@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import Link from 'next/link'
 import {
   Heart,
@@ -24,10 +24,12 @@ export type JobCardData = {
   logoTextColor?: string
   logoText?: string
   logoSvg?: React.ReactNode
-  type: string
+  type: string | null
   location: string
-  salary: string
-  deadlineOrDate: string
+  salary: string | null
+  postedAt: string | null
+  categories?: string[]
+  sourceName?: string
   sourceUrl?: string
   description?: string
   skills?: string[]
@@ -37,53 +39,13 @@ export type JobCardData = {
 
 export function JobCard({
   job,
-  initiallySaved = false,
-  onSaveToggle,
   onClick,
 }: {
   job: JobCardData
-  initiallySaved?: boolean
-  onSaveToggle?: (id: string, saved: boolean) => void
   onClick?: (job: JobCardData) => void
 }) {
-  const [saved, setSaved] = useState(initiallySaved)
-  const [pop, setPop] = useState(false)
-
-  // Keep internal state synced if parent updates
-  useEffect(() => {
-    setSaved(initiallySaved)
-  }, [initiallySaved])
-
-  const handleHeartClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const newState = !saved
-    setSaved(newState)
-    setPop(true)
-    setTimeout(() => setPop(false), 300)
-    onSaveToggle?.(job.id, newState)
-  }
-
-  const handleCardClick = () => {
-    onClick?.(job)
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onClick?.(job)
-    }
-  }
-
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={handleCardClick}
-      onKeyDown={handleKeyDown}
-      aria-label={`View details for ${job.title} at ${job.company}`}
-      className="group relative flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_12px_-4px_rgba(20,20,20,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-[#573da5]/40 hover:shadow-[0_16px_36px_-12px_rgba(87,61,165,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#573da5] active:scale-[0.99]"
-    >
+    <article className="group relative flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_12px_-4px_rgba(20,20,20,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-[#573da5]/40 hover:shadow-[0_16px_36px_-12px_rgba(87,61,165,0.18)]">
       {/* Top row: Logo, Titles, Heart */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5 min-w-0">
@@ -104,8 +66,14 @@ export function JobCard({
 
           {/* Job title & company */}
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-base font-bold text-slate-900 transition-colors group-hover:text-[#573da5]">
-              {job.title}
+            <h3 className="truncate text-base font-bold text-slate-900">
+              <button
+                type="button"
+                onClick={() => onClick?.(job)}
+                className="text-left transition-colors group-hover:text-[#573da5] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#573da5]"
+              >
+                {job.title}
+              </button>
             </h3>
             <p className="mt-0.5 truncate text-xs text-slate-500">
               by <span className="font-semibold text-slate-700">{job.company}</span>{' '}
@@ -117,32 +85,22 @@ export function JobCard({
           </div>
         </div>
 
-        {/* Favorite / Save Heart Button */}
-        <button
-          type="button"
-          onClick={handleHeartClick}
-          aria-label={saved ? `Remove ${job.title} from saved leads` : `Save ${job.title} lead`}
-          className={`grid size-9 shrink-0 place-items-center rounded-full transition-all duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#573da5] ${
-            saved
-              ? 'text-rose-500 hover:bg-rose-50'
-              : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600'
-          } ${pop ? 'scale-125' : 'scale-100'}`}
+        <Link
+          href="/login?mode=sign-up"
+          aria-label={`Sign up to save ${job.title} at ${job.company}`}
+          className="grid size-9 shrink-0 place-items-center rounded-full text-slate-400 transition-all duration-200 hover:scale-110 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#573da5]"
         >
-          <Heart
-            aria-hidden="true"
-            className={`size-4.5 transition-colors ${
-              saved ? 'fill-rose-500 text-rose-500' : 'stroke-[1.75]'
-            }`}
-          />
-        </button>
+          <Heart aria-hidden="true" className="size-4.5 stroke-[1.75]" />
+        </Link>
       </div>
 
       {/* Middle row: Colorful Pill Badges */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        {/* Employment Type Pill (Lilac / Purple) */}
-        <span className="inline-flex items-center rounded-full bg-[#f3e8ff] px-3 py-0.5 text-xs font-semibold text-[#7e22ce] ring-1 ring-[#e9d5ff]/80">
-          {job.type}
-        </span>
+        {job.type && (
+          <span className="inline-flex items-center rounded-full bg-[#f3e8ff] px-3 py-0.5 text-xs font-semibold text-[#7e22ce] ring-1 ring-[#e9d5ff]/80">
+            {job.type}
+          </span>
+        )}
 
         {/* Location Pill (Mint / Teal) */}
         <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf5] px-3 py-0.5 text-xs font-semibold text-[#0f766e] ring-1 ring-[#a7f3d0]/80">
@@ -150,26 +108,39 @@ export function JobCard({
           {job.location}
         </span>
 
-        {/* Salary / Compensation Pill (Emerald / Green) */}
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#f0fdf4] px-3 py-0.5 text-xs font-semibold text-[#15803d] ring-1 ring-[#bbf7d0]/80">
-          <DollarSign aria-hidden="true" className="size-3 text-[#16a34a]" />
-          {job.salary}
-        </span>
+        {job.salary && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f0fdf4] px-3 py-0.5 text-xs font-semibold text-[#15803d] ring-1 ring-[#bbf7d0]/80">
+            <DollarSign aria-hidden="true" className="size-3 text-[#16a34a]" />
+            {job.salary}
+          </span>
+        )}
       </div>
 
       {/* Bottom row: Application status & Quick view hint */}
       <div className="mt-3 flex items-center justify-between border-t border-slate-100/90 pt-3 text-xs">
         <span className="inline-flex items-center gap-1.5 font-semibold text-[#059669]">
           <Clock aria-hidden="true" className="size-3.5" />
-          {job.deadlineOrDate}
+          {formatPostedAt(job.postedAt)}
         </span>
 
-        <span className="inline-flex items-center gap-1 font-semibold text-slate-500 transition-colors group-hover:text-[#573da5]">
+        <button
+          type="button"
+          onClick={() => onClick?.(job)}
+          className="inline-flex items-center gap-1 font-semibold text-slate-500 transition-colors hover:text-[#573da5] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#573da5]"
+        >
           Preview role <ChevronRight aria-hidden="true" className="size-3 transition-transform group-hover:translate-x-0.5" />
-        </span>
+        </button>
       </div>
-    </div>
+    </article>
   )
+}
+
+function formatPostedAt(value: string | null) {
+  if (!value) return 'Posting date unavailable'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Posting date unavailable'
+    : `Posted ${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)}`
 }
 
 /* ─────────────────────────────────────────
@@ -179,22 +150,11 @@ export function JobDetailModal({
   job,
   isOpen,
   onClose,
-  isSaved = false,
-  onToggleSave,
 }: {
   job: JobCardData | null
   isOpen: boolean
   onClose: () => void
-  isSaved?: boolean
-  onToggleSave?: (id: string, saved: boolean) => void
 }) {
-  const [saved, setSaved] = useState(isSaved)
-  const [pop, setPop] = useState(false)
-
-  useEffect(() => {
-    setSaved(isSaved)
-  }, [isSaved])
-
   // Close on Escape key & manage scroll lock
   useEffect(() => {
     if (!isOpen) return
@@ -211,14 +171,6 @@ export function JobDetailModal({
   }, [isOpen, onClose])
 
   if (!isOpen || !job) return null
-
-  const handleToggleSave = () => {
-    const newState = !saved
-    setSaved(newState)
-    setPop(true)
-    setTimeout(() => setPop(false), 300)
-    onToggleSave?.(job.id, newState)
-  }
 
   return (
     <div
@@ -253,7 +205,7 @@ export function JobDetailModal({
                   {job.category}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-                  Sample role
+                  Listed on {job.sourceName || 'a selected feed'}
                 </span>
               </div>
               <h2 id="job-modal-title" className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
@@ -278,7 +230,7 @@ export function JobDetailModal({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
               <span className="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Type</span>
-              <p className="mt-1 text-xs font-bold text-slate-800">{job.type}</p>
+              <p className="mt-1 text-xs font-bold text-slate-800">{job.type || 'Not listed'}</p>
             </div>
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
               <span className="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Location</span>
@@ -286,11 +238,11 @@ export function JobDetailModal({
             </div>
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
               <span className="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Compensation</span>
-              <p className="mt-1 text-xs font-bold text-emerald-700">{job.salary}</p>
+              <p className="mt-1 text-xs font-bold text-emerald-700">{job.salary || 'Not listed'}</p>
             </div>
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-              <span className="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Deadline</span>
-              <p className="mt-1 text-xs font-bold text-slate-800">{job.deadlineOrDate}</p>
+              <span className="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Posted</span>
+              <p className="mt-1 text-xs font-bold text-slate-800">{formatPostedAt(job.postedAt)}</p>
             </div>
           </div>
 
@@ -346,24 +298,21 @@ export function JobDetailModal({
 
         {/* Footer Actions */}
         <div className="flex flex-col gap-2.5 border-t border-slate-100 bg-slate-50/80 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            className={`inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed] ${
-              saved
-                ? 'border-rose-200 bg-rose-50 text-rose-600'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-            } ${pop ? 'scale-[1.02]' : 'scale-100'}`}
-          >
-            <Heart className={`size-4 ${saved ? 'fill-rose-500 text-rose-500' : ''}`} />
-            {saved ? 'Saved to workspace' : 'Save lead'}
-          </button>
-
+          {job.sourceUrl && (
+            <a
+              href={job.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed] sm:w-auto"
+            >
+              View original posting on {job.sourceName} <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+          )}
           <Link
             href="/login?mode=sign-up"
-            className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl bg-[#7c3aed] px-6 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#6d28d9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed]"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] px-6 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#6d28d9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed] sm:w-auto"
           >
-            Track in Remosus <ArrowUpRight className="size-4" />
+            Sign up to track this role <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
       </div>
