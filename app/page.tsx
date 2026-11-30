@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { JobCard, JobDetailModal, type JobCardData } from '@/components/job-card'
 import { targetJobCategories, type TargetJobCategory } from '@/lib/jobs/profile'
+import { useAuthSession } from '@/lib/supabase/use-auth-session'
 import { plainText } from '@/lib/jobs/text'
 
 /* ─────────────────────────────────────────
@@ -32,6 +33,7 @@ import { plainText } from '@/lib/jobs/text'
 ───────────────────────────────────────── */
 function NavBar() {
   const [scrolled, setScrolled] = useState(false)
+  const isAuthenticated = useAuthSession()
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
     onScroll()
@@ -80,18 +82,29 @@ function NavBar() {
           >
             Transparency
           </a>
-          <Link
-            href="/login"
-            className="text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#7c3aed] rounded px-1"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/login?mode=sign-up"
-            className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-full bg-[#7c3aed] px-4.5 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-px hover:bg-[#6d28d9] hover:shadow-[0_6px_18px_-3px_rgba(124,58,237,0.6)] focus-visible:outline-2 focus-visible:outline-[#7c3aed]"
-          >
-            Get started <ArrowRight aria-hidden="true" className="size-3" />
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href="/app"
+              className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-full bg-[#7c3aed] px-4.5 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-px hover:bg-[#6d28d9] focus-visible:outline-2 focus-visible:outline-[#7c3aed]"
+            >
+              Dashboard <ArrowRight aria-hidden="true" className="size-3" />
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#7c3aed] rounded px-1"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/login?mode=sign-up"
+                className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-full bg-[#7c3aed] px-4.5 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-px hover:bg-[#6d28d9] hover:shadow-[0_6px_18px_-3px_rgba(124,58,237,0.6)] focus-visible:outline-2 focus-visible:outline-[#7c3aed]"
+              >
+                Get started <ArrowRight aria-hidden="true" className="size-3" />
+              </Link>
+            </>
+          )}
         </nav>
       </header>
     </div>

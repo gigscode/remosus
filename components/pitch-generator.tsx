@@ -5,10 +5,7 @@ import {
   BriefcaseBusiness,
   Check,
   Clipboard,
-  FileText,
   LoaderCircle,
-  Mail,
-  MessageSquareText,
   Sparkles,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -25,36 +22,9 @@ const documentTypes = [
 
 type DocumentType = (typeof documentTypes)[number]['id']
 
-const pitchFormats = [
-  {
-    id: 'cover-letter',
-    title: 'Cover letter paragraph',
-    tagline: 'For job application forms & ATS fields',
-    description: 'A solid 4-6 sentence paragraph connecting your CV highlights to the role requirements.',
-    icon: FileText,
-  },
-  {
-    id: 'cold-dm',
-    title: 'Cold DM',
-    tagline: 'For LinkedIn, Twitter/X & founder messages',
-    description: 'A concise, high-converting 3-4 sentence message with a clear proof point and low-friction call to action.',
-    icon: MessageSquareText,
-  },
-  {
-    id: 'outreach-email',
-    title: 'Outreach email',
-    tagline: 'For direct email to the hiring manager',
-    description: 'A curiosity-driven subject line paired with a crisp 2-paragraph outreach email.',
-    icon: Mail,
-  },
-] as const
-
-type PitchFormat = (typeof pitchFormats)[number]['id']
-
 export function PitchGenerator({ opportunities }: { opportunities: Opportunity[] }) {
   const [opportunityId, setOpportunityId] = useState('')
   const [documentType, setDocumentType] = useState<DocumentType>('master-cv')
-  const [format, setFormat] = useState<PitchFormat>('cover-letter')
   const [cvText, setCvText] = useState('')
   const [loadingCv, setLoadingCv] = useState(false)
   const [generating, setGenerating] = useState(false)
@@ -95,7 +65,7 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
       const response = await fetch('/api/ai/pitch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ opportunityId, documentType, format }),
+        body: JSON.stringify({ opportunityId, documentType }),
       })
       const result: unknown = await response.json()
       if (!response.ok) {
@@ -125,7 +95,6 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
     }
   }
 
-  const currentFormat = pitchFormats.find((item) => item.id === format) ?? pitchFormats[0]
   const hasCv = cvText.trim().length > 0
   const canGenerate = !generating && !loadingCv && !!opportunityId && hasCv
 
@@ -141,56 +110,16 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
               <Sparkles aria-hidden="true" className="size-5" />
             </span>
             <div>
-              <h2 className="font-semibold text-slate-950">{currentFormat.title}</h2>
+              <h2 className="font-semibold text-slate-950">Cover letter paragraph</h2>
               <p className="mt-1 text-sm leading-5 text-slate-600">
-                {currentFormat.description}
+                A 4-6 sentence paragraph connecting your CV highlights to the role requirements.
               </p>
-            </div>
-          </div>
-
-          {/* Format selection pills */}
-          <div className="mt-6">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Message format
-            </span>
-            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {pitchFormats.map(({ id, title, tagline, icon: Icon }) => {
-                const isSelected = format === id
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setFormat(id)
-                      setDraft('')
-                    }}
-                    className={`flex flex-col rounded-xl border p-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-[#7c3aed] ${
-                      isSelected
-                        ? 'border-[#7c3aed] bg-violet-50/60 shadow-xs ring-1 ring-[#7c3aed]/20'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon
-                        aria-hidden="true"
-                        className={`size-4 ${isSelected ? 'text-[#7c3aed]' : 'text-slate-500'}`}
-                      />
-                      <span className={`text-xs font-bold ${isSelected ? 'text-slate-950' : 'text-slate-700'}`}>
-                        {title}
-                      </span>
-                    </div>
-                    <span className="mt-1 text-[11px] leading-4 text-slate-500">
-                      {tagline}
-                    </span>
-                  </button>
-                )
-              })}
             </div>
           </div>
 
           {opportunities.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm leading-6 text-slate-600">
-              Add an opportunity first. Its title, company, and description will help ground the draft in the actual role.
+              Save an opportunity from Discover first. Its title, company, and description will help ground the draft in the actual role.
             </div>
           ) : (
             <div className="mt-6 space-y-4">
@@ -251,7 +180,7 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
                 {generating
                   ? <LoaderCircle aria-hidden="true" data-icon="inline-start" className="animate-spin" />
                   : <Sparkles aria-hidden="true" data-icon="inline-start" />}
-                {generating ? 'Writing…' : `Generate ${currentFormat.title.toLowerCase()}`}
+                {generating ? 'Writing…' : 'Generate cover letter paragraph'}
               </Button>
               <p className="text-xs text-slate-500">
                 Powered by Google Gemini · Free tier. Drafts are not saved or sent.
@@ -266,21 +195,21 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <BriefcaseBusiness aria-hidden="true" className="size-4 text-violet-800" />
-              <h2 className="font-semibold text-slate-950">Your {currentFormat.title.toLowerCase()}</h2>
+              <h2 className="font-semibold text-slate-950">Your cover letter paragraph</h2>
             </div>
             {draft && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-500">
                   {wordCount} words · {charCount} chars
                 </span>
-                <Badge variant="outline">Review before sending</Badge>
+                <Badge variant="outline">Review before use</Badge>
               </div>
             )}
           </div>
           {draft ? (
             <>
               <label className="sr-only" htmlFor="pitch-draft">
-                Generated {currentFormat.title.toLowerCase()} draft. Review and edit before use.
+                Generated cover letter draft. Review and edit before use.
               </label>
               <textarea
                 id="pitch-draft"
@@ -298,7 +227,7 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
                 {copied
                   ? <Check aria-hidden="true" data-icon="inline-start" className="text-emerald-600" />
                   : <Clipboard aria-hidden="true" data-icon="inline-start" />}
-                {copied ? 'Copied' : `Copy ${format === 'cold-dm' ? 'DM' : 'draft'}`}
+                {copied ? 'Copied' : 'Copy draft'}
               </Button>
             </>
           ) : (
@@ -309,14 +238,10 @@ export function PitchGenerator({ opportunities }: { opportunities: Opportunity[]
                   : <BriefcaseBusiness aria-hidden="true" className="size-5" />}
               </div>
               <p className="mt-3 text-sm font-medium text-slate-700">
-                {generating ? `Writing your ${currentFormat.title.toLowerCase()}…` : `Your editable ${currentFormat.title.toLowerCase()} will appear here.`}
+                {generating ? 'Writing your cover letter paragraph…' : 'Your editable cover letter paragraph will appear here.'}
               </p>
               <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
-                {format === 'cold-dm'
-                  ? 'Designed to be short, punchy, and ready for LinkedIn or Twitter/X.'
-                  : format === 'outreach-email'
-                    ? 'Includes a high-open subject line and a concise 2-paragraph email body.'
-                    : 'Check every claim for accuracy before you paste it into an application.'}
+                Check every claim for accuracy before you paste it into an application.
               </p>
             </div>
           )}

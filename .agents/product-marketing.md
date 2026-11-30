@@ -19,9 +19,10 @@ Remosus helps job seekers search selected remote-job feeds, save promising oppor
 
 ## Verified product facts and limits
 
-- The authenticated discovery page reads selected feeds from Jobicy and Remote OK and links listings to their original sources.
-- The public landing page displays recent, category-matched listings from those feeds, cached for up to one hour. Feed freshness depends on the providers, and a listing may close before it disappears.
-- Role and region matching uses listing text and keyword rules. It does not verify hiring eligibility or work authorization.
+- The authenticated discovery page shows listings from Jobicy and Remote OK, links to their original sources, and supports category, keyword, and location-text filters.
+- The public landing page displays up to 40 recent listings from those feeds, cached for up to one hour. Feed freshness depends on the providers, and a listing may close before it disappears.
+- Shopify listings, .NET titles, and broad software-engineering roles without a named web specialization are excluded. Other feed listings may not match the owner's target roles; category and keyword filters can narrow the results.
+- Category and region filters use listing text and keyword rules. They do not verify hiring eligibility or work authorization.
 - The landing page's decorative dashboard mockups are illustrative examples. Its latest-roles section uses selected-feed listings, not verified vacancies or eligibility guarantees.
 - The current product does not comprehensively cover all African jobs, local/on-site roles, or freelance marketplaces.
 - The existing implementation and integration limits are documented in `CLAUDE_CONTEXT.md`. Do not infer features beyond what is verified there.

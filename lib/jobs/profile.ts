@@ -12,7 +12,7 @@ export type JobCategory =
 export type TargetJobCategory = Exclude<JobCategory, 'all'>
 
 export const jobCategories: { id: JobCategory; label: string }[] = [
-  { id: 'all', label: 'All priority searches' },
+  { id: 'all', label: 'All feed listings' },
   { id: 'development', label: 'Full-stack & frontend' },
   { id: 'automation', label: 'AI & business automation' },
   { id: 'email', label: 'Email & Klaviyo' },
@@ -360,26 +360,28 @@ function hasAnyPhrase(text: string, phrases: string[]) {
   return phrases.some((phrase) => containsPhrase(text, phrase))
 }
 
+export function isExcludedJobTitle(title: string) {
+  const normalizedTitle = normalize(title)
+  const titleHasSpecificWebRole = hasAnyPhrase(normalizedTitle, [
+    'full stack', 'fullstack', 'front end', 'frontend', 'react', 'next js',
+  ])
+
+  return containsPhrase(normalizedTitle, 'shopify')
+    || /\.net\b/i.test(title)
+    || (containsPhrase(normalizedTitle, 'software engineer') && !titleHasSpecificWebRole)
+}
+
 export function getTargetJobCategories(
   title: string,
   details = '',
   metadata: string[] = [],
 ): TargetJobCategory[] {
+  if (isExcludedJobTitle(title)) return []
+
   const normalizedTitle = normalize(title)
   const normalizedDetails = normalize([details, ...metadata].join(' '))
   const normalizedDescription = normalize(details)
   const combinedText = `${normalizedTitle} ${normalizedDetails}`
-  const titleHasSpecificWebRole = hasAnyPhrase(normalizedTitle, [
-    'full stack', 'fullstack', 'front end', 'frontend', 'react', 'next js',
-  ])
-
-  if (
-    containsPhrase(normalizedTitle, 'shopify')
-    || /\.net\b/i.test(title)
-    || (containsPhrase(normalizedTitle, 'software engineer') && !titleHasSpecificWebRole)
-  ) {
-    return []
-  }
 
   const matches = searchLanes
     .filter((lane) => {

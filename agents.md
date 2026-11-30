@@ -64,7 +64,7 @@
 - Remosus is for job seekers in Nigeria and across Africa. Keep that public audience distinct from the current owner-focused workspace implementation described in `CLAUDE_CONTEXT.md`. Do not narrow public messaging to the owner's profile or add team, collaboration, invitation, or shared-workspace features unless explicitly requested.
 - Keep service costs at $0 by using free tiers only. Avoid paid plans, usage-based upgrades, and infrastructure that can incur charges without explicit approval. Check current provider limits before relying on free-tier behavior.
 - Supabase may be used within its current free tier. Installing an SDK does not mean a Supabase project, database, authentication, or persistence is configured. Do not claim the integration is live until credentials, schema, access policies, and runtime behavior have been verified.
-- Keep the interface focused on one person’s job search: finding relevant roles, organizing leads, preparing applications, and tracking outreach.
+- Keep the interface focused on one person’s job search: finding relevant roles, organizing leads, preparing applications, and tracking application progress.
 
 When a feature depends on external data or delivery, replace mock behavior with a verified backend integration rather than silently extending the prototype with fabricated results.
 

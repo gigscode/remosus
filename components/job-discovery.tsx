@@ -33,7 +33,7 @@ type FeedResponse = {
   notice: string
 }
 
-type Region = 'nigeria' | 'africa' | 'remote' | 'all'
+type Region = 'nigeria' | 'africa' | 'all'
 
 const africanCountries = [
   'algeria', 'angola', 'benin', 'botswana', 'burkina faso', 'burundi', 'cameroon',
@@ -48,7 +48,7 @@ const africanCountries = [
 ]
 
 function matchesRegion(job: RemoteJob, region: Region) {
-  if (region === 'all' || region === 'remote') return true
+  if (region === 'all') return true
   const location = job.location.toLowerCase()
   const worldwide = /\b(worldwide|anywhere|global|all countries)\b/.test(location)
   if (worldwide) return true
@@ -122,7 +122,7 @@ export function JobDiscovery({
   const [savingUrl, setSavingUrl] = useState('')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<JobCategory>('all')
-  const [region, setRegion] = useState<Region>('nigeria')
+  const [region, setRegion] = useState<Region>('all')
   const savedUrls = useMemo(() => new Set(savedSourceUrls), [savedSourceUrls])
 
   async function loadJobs(cursor?: string, append = false) {
@@ -202,20 +202,20 @@ export function JobDiscovery({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-emerald-500" />
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remote feeds matched to your target work</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Listings from selected remote feeds</p>
           <details className="group relative">
             <summary className="cursor-pointer list-none rounded px-1 text-xs text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c3aed]">
               How this works
             </summary>
             <div className="absolute left-0 top-6 z-10 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
               <p className="text-xs leading-5 text-slate-600">
-                Only roles that name a target job and a matching skill are shown. Generic software jobs are filtered out unless they clearly mention web work.
+                All listings from the selected feeds are shown by default. Use categories and keywords to narrow the results. Shopify, .NET, and broad software-engineering roles without a named web specialization are excluded.
               </p>
               <p className="mt-2 text-xs leading-5 text-slate-500">
                 Searches cover web development, email and Klaviyo, websites and WordPress, design and video, community and moderation, marketing and growth, plus writing and content.
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                These are search terms, not proof that every listing fits your experience. Shopify roles are not included yet.
+                These are search terms, not proof that every listing fits your experience. Check role details and eligibility on the original listing.
               </p>
             </div>
           </details>
@@ -245,7 +245,6 @@ export function JobDiscovery({
             <select aria-label="Filter by listing location text" value={region} onChange={(event) => setRegion(event.target.value as Region)} className="h-full min-w-0 max-w-full bg-transparent outline-none">
               <option value="nigeria">Nigeria, Africa-wide, or worldwide</option>
               <option value="africa">Africa or worldwide</option>
-              <option value="remote">Remote, verify eligibility</option>
               <option value="all">Any country or location</option>
             </select>
           </label>
@@ -262,8 +261,8 @@ export function JobDiscovery({
         <div>
           <h2 className="text-xl font-bold text-slate-950">{filteredJobs.length} {filteredJobs.length === 1 ? 'listing' : 'listings'}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Showing roles that match a target job and a related skill.
-            {' '}{region === 'nigeria' ? 'Location text may mention Nigeria, Africa-wide, or worldwide; remote listings with unspecified eligibility are also included. Confirm actual eligibility on the listing.' : region === 'africa' ? 'Location text may mention an African country, Africa-wide, or worldwide; remote listings with unspecified eligibility are also included. Confirm actual eligibility on the listing.' : region === 'remote' ? 'Remote listings may have country restrictions. Confirm on the source.' : 'Location eligibility varies by listing.'}
+            All listings from the selected feeds are shown by default. Use categories and keywords to narrow the results.
+            {' '}{region === 'nigeria' ? 'Location text may mention Nigeria, Africa-wide, or worldwide; remote listings with unspecified eligibility are also included. Confirm actual eligibility on the listing.' : region === 'africa' ? 'Location text may mention an African country, Africa-wide, or worldwide; remote listings with unspecified eligibility are also included. Confirm actual eligibility on the listing.' : 'Location eligibility varies by listing.'}
           </p>
         </div>
         {updatedAt && (
@@ -366,7 +365,7 @@ export function JobDiscovery({
           <BriefcaseBusiness aria-hidden="true" className="mx-auto size-6 text-slate-400" />
           <h3 className="mt-3 text-sm font-semibold text-slate-900">{jobs.length ? 'No matching listings' : 'No remote jobs found'}</h3>
           <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">
-            {jobs.length ? 'Try another keyword, location, or target-role category.' : 'No target-role listings came back from the feeds. Try refreshing later.'}
+            {jobs.length ? 'Try another keyword, location, or category.' : 'No listings came back from the feeds. Try refreshing later.'}
           </p>
         </div>
       )}

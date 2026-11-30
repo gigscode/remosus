@@ -1,11 +1,11 @@
 'use client'
 
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import {
-  BookmarkCheck, BriefcaseBusiness, Check, FolderKanban, LogOut, Mail, Menu, Pencil, Plus, Search,
-  Send, Settings2, Target, Trash2, UserRound, X,
+  AlignLeft, BookmarkCheck, BriefcaseBusiness, Check, LogOut, Pencil, Search, Send, Settings2,
+  Target, Trash2, UserRound, X,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -47,11 +47,9 @@ const statuses = ['new', 'saved', 'applied', 'archived']
 const navItems = [
   { label: 'Discover', key: 'discovery', icon: Search },
   { label: 'Leads', key: 'opportunities', icon: Target },
-  { label: 'Campaigns', key: 'campaigns', icon: FolderKanban },
-  { label: 'Cover letter & DM', key: 'pitch', icon: BriefcaseBusiness },
-  { label: 'Outreach', key: 'outbound', icon: Mail },
+  { label: 'Cover letter', key: 'pitch', icon: BriefcaseBusiness },
   { label: 'Profile', key: 'settings', icon: Settings2 },
-]
+] as const
 
 function safeExternalUrl(value: string | null) {
   if (!value) return null
@@ -69,21 +67,21 @@ function OpportunityForm({
   onCancel,
   onSave,
 }: {
-  initial?: Opportunity
+  initial: Opportunity
   pending: boolean
   onCancel: () => void
-  onSave: (values: OpportunityFormValues, id?: string) => Promise<boolean>
+  onSave: (values: OpportunityFormValues, id: string) => Promise<boolean>
 }) {
   const [error, setError] = useState('')
   const [values, setValues] = useState({
-    company_name: initial?.company_name ?? '',
-    title: initial?.title ?? '',
-    description: initial?.description ?? '',
-    source_name: initial?.source_name ?? '',
-    source_url: initial?.source_url ?? '',
-    contact_name: initial?.contact_name ?? '',
-    contact_email: initial?.contact_email ?? '',
-    compensation: initial?.compensation ?? '',
+    company_name: initial.company_name,
+    title: initial.title,
+    description: initial.description ?? '',
+    source_name: initial.source_name ?? '',
+    source_url: initial.source_url ?? '',
+    contact_name: initial.contact_name ?? '',
+    contact_email: initial.contact_email ?? '',
+    compensation: initial.compensation ?? '',
   })
 
   function update(field: keyof typeof values, value: string) {
@@ -108,7 +106,7 @@ function OpportunityForm({
       contact_name: values.contact_name.trim() || null,
       contact_email: values.contact_email.trim() || null,
       compensation: values.compensation.trim() || null,
-    }, initial?.id)
+    }, initial.id)
 
     if (saved) onCancel()
     else setError('Could not save this opportunity. Check the notice for details.')
@@ -119,7 +117,7 @@ function OpportunityForm({
       <CardContent className="p-5 sm:p-6">
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-semibold text-slate-950">{initial ? 'Edit opportunity' : 'Add an opportunity'}</h3>
+            <h3 className="font-semibold text-slate-950">Edit opportunity</h3>
             <Button type="button" variant="ghost" size="icon-sm" aria-label="Close opportunity form" onClick={onCancel}><X aria-hidden="true" /></Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -151,7 +149,7 @@ function OpportunityForm({
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? 'Saving…' : initial ? 'Save changes' : 'Save opportunity'}</Button>
+            <Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save changes'}</Button>
           </div>
         </form>
       </CardContent>
@@ -172,15 +170,34 @@ export function Dashboard({
 }) {
   const router = useRouter()
   const [opportunities, setOpportunities] = useState(initialOpportunities)
-  const [active, setActive] = useState('discovery')
+  const [active, setActive] = useState<(typeof navItems)[number]['key']>('discovery')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [showForm, setShowForm] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const mobileMenuRef = useRef<HTMLElement>(null)
   const [editing, setEditing] = useState<Opportunity>()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState('')
   const [dataError, setDataError] = useState(loadError)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    function closeOnOutsidePress(event: PointerEvent) {
+      if (!(event.target instanceof Node)) return
+      if (menuButtonRef.current?.contains(event.target) || mobileMenuRef.current?.contains(event.target)) return
+      setMenuOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
+    }
+  }, [menuOpen])
 
   const filtered = useMemo(() => opportunities.filter((opportunity) => {
     const searchable = [
@@ -315,30 +332,32 @@ export function Dashboard({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex min-h-[88px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 sm:px-8">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500">Personal job-search workspace</p>
-            <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden max-w-48 truncate text-xs text-slate-500 sm:block">{userEmail}</span>
-            <Button type="button" variant="outline" size="icon" className="lg:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
-            </Button>
-          </div>
-        </header>
-        <nav id="mobile-navigation" aria-label="Main navigation" className={`${menuOpen ? 'block' : 'hidden'} border-b border-violet-950/20 bg-[#573da5] px-4 py-3 lg:hidden`}>
-          <div className="flex flex-col gap-1">
-            {navItems.map(({ label, key, icon: Icon }) => (
-              <button key={key} type="button" aria-current={active === key ? 'page' : undefined} onClick={() => { setActive(key); setMenuOpen(false) }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === key ? 'bg-white text-[#573da5] shadow-sm' : 'text-violet-50 hover:bg-white/10 hover:text-white'}`}>
-                <Icon aria-hidden="true" className="size-[18px]" />{label}
+        <div className="relative z-20">
+          <header className="flex min-h-[88px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 sm:px-8">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500">Personal job-search workspace</p>
+              <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="hidden max-w-48 truncate text-xs text-slate-500 sm:block">{userEmail}</span>
+              <Button ref={menuButtonRef} type="button" variant="outline" size="icon" className="lg:hidden border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100 hover:text-violet-900" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+                {menuOpen ? <X aria-hidden="true" className="size-5" /> : <AlignLeft aria-hidden="true" className="size-5" strokeWidth={2.5} />}
+              </Button>
+            </div>
+          </header>
+          <nav ref={mobileMenuRef} id="mobile-navigation" aria-label="Main navigation" className={`${menuOpen ? 'block' : 'hidden'} absolute inset-x-4 top-full z-30 mt-2 rounded-2xl border border-violet-950/20 bg-[#573da5] px-4 py-3 shadow-xl lg:hidden`}>
+            <div className="flex flex-col gap-1">
+              {navItems.map(({ label, key, icon: Icon }) => (
+                <button key={key} type="button" aria-current={active === key ? 'page' : undefined} onClick={() => { setActive(key); setMenuOpen(false) }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === key ? 'bg-white text-[#573da5] shadow-sm' : 'text-violet-50 hover:bg-white/10 hover:text-white'}`}>
+                  <Icon aria-hidden="true" className="size-[18px]" />{label}
+                </button>
+              ))}
+              <button type="button" onClick={signOut} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-violet-50 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <LogOut aria-hidden="true" className="size-[18px]" />Sign out
               </button>
-            ))}
-            <button type="button" onClick={signOut} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-violet-50 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              <LogOut aria-hidden="true" className="size-[18px]" />Sign out
-            </button>
-          </div>
-        </nav>
+            </div>
+          </nav>
+        </div>
         <main className="flex-1 px-5 py-7 sm:px-8 lg:px-10">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-6">
             {dataError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Could not load your data: {dataError}</div>}
@@ -376,11 +395,10 @@ export function Dashboard({
                 <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
                   <div>
                     <div className="flex items-center gap-2"><span className="size-2 rounded-full bg-emerald-500" /><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your saved opportunities</p></div>
-                    <p className="mt-2 max-w-2xl text-base font-medium leading-7 text-slate-600">Add roles you find and track each application from one place. These records stay private to your account.</p>
+                    <p className="mt-2 max-w-2xl text-base font-medium leading-7 text-slate-600">Save roles from Discover and track each application here. These records stay private to your account.</p>
                   </div>
-                  <Button className="w-full sm:w-auto" onClick={() => { setEditing(undefined); setShowForm((value) => !value) }}><Plus aria-hidden="true" data-icon="inline-start" />Add opportunity</Button>
                 </section>
-                {(showForm || editing) && <OpportunityForm key={editing?.id ?? 'new'} initial={editing} pending={pending} onCancel={() => { setShowForm(false); setEditing(undefined) }} onSave={saveOpportunity} />}
+                {editing && <OpportunityForm key={editing.id} initial={editing} pending={pending} onCancel={() => setEditing(undefined)} onSave={saveOpportunity} />}
                 <section aria-label="Search and filter opportunities" className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <label className="flex min-h-11 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 focus-within:border-violet-400 focus-within:ring-2 focus-within:ring-violet-100">
@@ -424,7 +442,7 @@ export function Dashboard({
                               <select id={`status-${opportunity.id}`} value={statuses.includes(opportunity.status) ? opportunity.status : 'new'} onChange={(event) => updateStatus(opportunity.id, event.target.value)} className="h-9 min-w-28 rounded-lg border border-slate-200 bg-white px-2 text-xs">
                                 {statuses.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
                               </select>
-                              <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => { setShowForm(false); setEditing(opportunity) }}><Pencil aria-hidden="true" data-icon="inline-start" />Edit</Button>
+                              <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => setEditing(opportunity)}><Pencil aria-hidden="true" data-icon="inline-start" />Edit</Button>
                               <Button type="button" variant="ghost" size="icon-sm" aria-label={`Delete ${opportunity.title}`} onClick={() => deleteOpportunity(opportunity)}><Trash2 aria-hidden="true" className="text-red-700" /></Button>
                             </div>
                           </CardContent>
@@ -436,20 +454,17 @@ export function Dashboard({
                   <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
                     <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl bg-slate-50 text-slate-500"><Target aria-hidden="true" className="size-5" /></div>
                     <h3 className="text-sm font-semibold text-slate-900">{opportunities.length ? 'No opportunities match' : 'Your list is empty'}</h3>
-                    <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{opportunities.length ? 'Try a different search or status filter.' : 'Save a role you find to start organizing your job search.'}</p>
-                    {opportunities.length === 0 && <Button className="mt-4" onClick={() => setShowForm(true)}><Plus aria-hidden="true" data-icon="inline-start" />Add your first opportunity</Button>}
+                    <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{opportunities.length ? 'Try a different search or status filter.' : 'Save a role from Discover to start organizing your job search.'}</p>
                   </div>
                 )}
               </>
             ) : active === 'pitch' ? (
               <PitchGenerator opportunities={opportunities} />
-            ) : active === 'settings' ? (
+            ) : (
               <>
                 <ProfileDocuments userId={userId} />
                 <Card className="border-slate-200 bg-white shadow-sm"><CardContent className="p-6"><h2 className="font-semibold text-slate-950">Account</h2><p className="mt-2 text-sm text-slate-600">Signed in as {userEmail}</p><Button variant="outline" className="mt-5" onClick={signOut}><LogOut aria-hidden="true" data-icon="inline-start" />Sign out</Button></CardContent></Card>
               </>
-            ) : (
-              <Card className="border-slate-200 bg-white shadow-sm"><CardContent className="flex min-h-72 flex-col items-center justify-center px-6 text-center"><div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-violet-800"><BriefcaseBusiness aria-hidden="true" className="size-6" /></div><h2 className="text-lg font-semibold text-slate-950">{title}</h2><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">This section is not connected yet. No campaigns, AI service, email delivery, or outreach data are being generated or stored here.</p></CardContent></Card>
             )}
           </div>
         </main>
